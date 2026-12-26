@@ -5,11 +5,14 @@
 
 ## Dónde quedé
 
-Plan de v0.1 aprobado. LV-0 (entorno, puerta, kit) hecha.
+v0.1 construida e integrada en `dev`, con QA de versión en PASS. Sin publicar y sin remoto. Detalle en
+[la verificación](docs/verification/v0.1.md).
+
+«Siguiente paso» de `TASKS.md` está desactualizado; el estado vigente es el de este archivo.
 
 ## Próximo paso
 
-Cola LV-1 a LV-9.
+Decidir la publicación (`ARCHIVES.md` y el roadmap se actualizan ahí).
 
 ## Bloqueos
 
@@ -17,12 +20,14 @@ Cola LV-1 a LV-9.
 
 ## Decisiones pendientes de David
 
-- (ninguna)
+- Publicación: crear el repositorio y hacer push no está autorizado.
+- Ventana de 900 s con permisos tras desactivar un administrador.
+- Recorte del nombre en categorías y productos.
 
 ## Verificado y no verificado
 
-- Verificado: `sh scripts/check.sh`.
-- No verificado: integración (aún no hay pruebas).
+- Verificado: 192 unitarias, 12 de integración y conformidad 5 de 5 en clon limpio, en contenedores y en el equipo.
+- No verificado: reinicio con proceso real dentro de la suite y tiempo de exportación con aserción.
 
 ## Comandos para retomar
 
