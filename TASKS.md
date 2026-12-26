@@ -13,6 +13,8 @@ Aún no hay una versión en curso.
 
 ### v0.1: referencia Laravel
 
+- [ ] **LV-12: Correcciones de la QA de versión.** Plan: [v0.1](docs/plan/2026-12-26-v0.1-implementacion.md). Depende de: LV-11. Archivos: `app/Features/User/`, `app/Features/Auth/`, `tests/`. Aceptación: (1) The user name length (1 to 100) is checked after trimming on create, update and profile: 99 letters behind 2 spaces is accepted, 101 letters is too_long. Pruebas: `sh scripts/check.sh one tests/Unit/User/UserHttpTest.php`. (2) A second concurrent auth:bootstrap-admin that hits the unique violation reports that users already exist and exits 0. Pruebas: `sh scripts/check.sh one tests/Unit/Auth/AdminBootstrapTest.php`. (3) Add tests/Integration/RefreshRaceTest.php: concurrent refreshes of one token give exactly one 200, forced with a lock as CatalogRaceTest does. Pruebas: `sh scripts/check.sh one tests/Unit/Auth/AuthServiceTest.php`. → `fix: trim user names before validating and make the admin bootstrap race safe [LV-12]`
+
 
 
 ## Versiones planificadas
