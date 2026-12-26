@@ -5,7 +5,7 @@ Reglas en el [protocolo de trabajo](docs/protocols/protocolo-trabajo.md).
 
 ## Siguiente paso
 
-Preparar el plan de la versión v0.1 en `docs/plan/`.
+v0.1 construida y verificada en `dev`; decidir su publicación.
 
 ## Cola activa
 
