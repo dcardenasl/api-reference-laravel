@@ -24,7 +24,9 @@ class AdminBootstrapService
             if ($this->repository->userCount() > 0) {
                 return false;
             }
-            $this->repository->insertUser(
+
+            // false: a concurrent bootstrap inserted the admin first, so users exist now.
+            return $this->repository->insertUser(
                 (string) Str::uuid(),
                 $email,
                 'Administrator',
@@ -32,8 +34,6 @@ class AdminBootstrapService
                 'admin',
                 Carbon::now()->toIso8601String(),
             );
-
-            return true;
         });
     }
 }

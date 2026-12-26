@@ -6,6 +6,8 @@ use App\Common\StrictFormRequest;
 
 class CreateUserRequest extends StrictFormRequest
 {
+    use ValidatesTrimmedName;
+
     public function authorize(): bool
     {
         return true;

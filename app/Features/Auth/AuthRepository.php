@@ -4,6 +4,7 @@ namespace App\Features\Auth;
 
 use Closure;
 use Illuminate\Database\Query\Builder;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use stdClass;
 
@@ -36,12 +37,19 @@ class AuthRepository
         return DB::table('users')->count();
     }
 
-    public function insertUser(string $id, string $email, string $name, string $passwordHash, string $role, string $now): void
+    /** @return bool false when the email is already taken */
+    public function insertUser(string $id, string $email, string $name, string $passwordHash, string $role, string $now): bool
     {
-        DB::table('users')->insert([
-            'id' => $id, 'email' => $email, 'name' => $name, 'password_hash' => $passwordHash,
-            'role' => $role, 'active' => true, 'created_at' => $now, 'updated_at' => $now,
-        ]);
+        try {
+            DB::table('users')->insert([
+                'id' => $id, 'email' => $email, 'name' => $name, 'password_hash' => $passwordHash,
+                'role' => $role, 'active' => true, 'created_at' => $now, 'updated_at' => $now,
+            ]);
+        } catch (UniqueConstraintViolationException) {
+            return false;
+        }
+
+        return true;
     }
 
     /** The query that reads a token row and locks it until the transaction ends (FOR UPDATE). */

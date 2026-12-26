@@ -7,6 +7,8 @@ use App\Common\StrictFormRequest;
 /** The own profile: role, email and active are not in the list, so they are unknown fields. */
 class UpdateProfileRequest extends StrictFormRequest
 {
+    use ValidatesTrimmedName;
+
     public function authorize(): bool
     {
         return true;

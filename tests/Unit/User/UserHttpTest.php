@@ -70,6 +70,23 @@ class UserHttpTest extends TestCase
         $this->assertSame(['create', 'update', 'delete'], DB::table('audit_entries')->orderBy('occurred_at')->pluck('action')->all());
     }
 
+    public function test_the_name_length_is_checked_after_trimming(): void
+    {
+        [$me, $admin] = $this->signIn('admin');
+        $base = ['email' => 'long@example.com', 'name' => 'X', 'password' => 'a-long-password'];
+        $padded = '  '.str_repeat('a', 99).'  ';
+
+        $created = $this->postJson('/api/v1/users', [...$base, 'name' => $padded], $admin)->assertCreated()->assertJsonPath('name', str_repeat('a', 99));
+        $this->postJson('/api/v1/users', [...$base, 'email' => 'too@example.com', 'name' => str_repeat('a', 101)], $admin)
+            ->assertStatus(422)->assertJsonPath('errors.0.field', 'name')->assertJsonPath('errors.0.code', 'too_long');
+
+        $this->patchJson('/api/v1/users/'.$created->json('id'), ['name' => $padded], $admin)->assertOk();
+        $this->patchJson("/api/v1/users/{$me}", ['name' => str_repeat('a', 101)], $admin)->assertStatus(422)->assertJsonPath('errors.0.code', 'too_long');
+
+        $this->patchJson('/api/v1/users/me', ['name' => $padded], $admin)->assertOk()->assertJsonPath('name', str_repeat('a', 99));
+        $this->patchJson('/api/v1/users/me', ['name' => str_repeat('a', 101)], $admin)->assertStatus(422)->assertJsonPath('errors.0.code', 'too_long');
+    }
+
     public function test_create_and_update_validate_their_body(): void
     {
         [$me, $admin] = $this->signIn('admin');

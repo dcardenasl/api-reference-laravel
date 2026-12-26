@@ -3,6 +3,7 @@
 namespace Tests\Unit\Auth;
 
 use App\Features\Auth\AdminBootstrapService;
+use App\Features\Auth\AuthRepository;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -56,6 +57,23 @@ class AdminBootstrapTest extends TestCase
         $this->makeUser('ana@example.com');
 
         $this->assertFalse($this->app->make(AdminBootstrapService::class)->ensureAdmin());
+        $this->assertSame(1, DB::table('users')->count());
+    }
+
+    public function test_a_concurrent_bootstrap_that_hits_the_unique_violation_reports_existing_users_and_exits_0(): void
+    {
+        // The count was 0 when this process looked, but the other bootstrap inserted the admin before this insert.
+        $this->makeUser('admin@example.com');
+        $this->app->bind(AuthRepository::class, fn () => new class extends AuthRepository
+        {
+            public function userCount(): int
+            {
+                return 0;
+            }
+        });
+
+        $this->assertSame(0, Artisan::call('auth:bootstrap-admin'));
+        $this->assertStringContainsString('Users already exist; nothing to do.', Artisan::output());
         $this->assertSame(1, DB::table('users')->count());
     }
 }
