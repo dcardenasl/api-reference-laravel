@@ -13,7 +13,6 @@ Aún no hay una versión en curso.
 
 ### v0.1: referencia Laravel
 
-- [ ] **LV-9: Documentos públicos.** Plan: [v0.1](docs/plan/2026-12-26-v0.1-implementacion.md). Depende de: LV-8. Archivos: `README.md`, `LICENSE`, `SECURITY.md`, `CONTRIBUTING.md`, `docs/adr/`, `tests/`. Aceptación: (1) README, in English, runs the API from a clean clone: PHP 8.5, composer, compose, migrate, A.7 variables, server, worker, gate and conformance. Pruebas: `sh scripts/check.sh one tests/Unit/ReadmeTest.php`. (2) LICENSE is MIT, SECURITY.md and CONTRIBUTING.md exist, and docs/adr records the layer rule, the queue, token design and strict validation. Pruebas: `sh scripts/check.sh one tests/Unit/PublicDocsTest.php`. → `docs: add readme decisions license and community files [LV-9]`
 - [ ] **LV-10: Precisión de occurred_at.** Plan: [v0.1](docs/plan/2026-12-26-v0.1-implementacion.md). Depende de: LV-4. Archivos: `app/Features/Audit/`, `tests/`. Aceptación: (1) occurred_at is returned in UTC with its stored microseconds, so filtering with from and to equal to returned values includes those entries. Add an integration test for that. Pruebas: `sh scripts/check.sh one tests/Unit/Audit/AuditServiceTest.php`. → `fix(audit): keep microseconds in occurred_at [LV-10]`
 
 ## Versiones planificadas
