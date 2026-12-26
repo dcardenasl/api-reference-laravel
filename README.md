@@ -26,7 +26,7 @@ docker compose up --build
 ```
 
 This starts PostgreSQL 19, the API on FrankenPHP (classic mode, no Octane) at `http://127.0.0.1:8080` and the queue
-worker. The API container runs the migrations before it serves. The defaults for the variables below are set in
+worker. The API container runs the migrations and `php artisan auth:bootstrap-admin` (creates the first admin from `ADMIN_EMAIL` and `ADMIN_PASSWORD` if there are no users) before it serves. The defaults for the variables below are set in
 `compose.yaml`; override them from your shell, for example `JWT_SECRET=... docker compose up`.
 
 ### On the host
@@ -58,6 +58,7 @@ worker. The API container runs the migrations before it serves. The defaults for
 
    ```sh
    php artisan migrate --force
+   php artisan auth:bootstrap-admin
    ```
 
 4. Start the server (terminal 1) and the worker (terminal 2). The worker runs the product exports:
@@ -76,9 +77,9 @@ worker. The API container runs the migrations before it serves. The defaults for
 ## Quality gate
 
 ```sh
-sh scripts/check.sh           # Larastan, deptrac layer rules and unit tests; no network, no database
+sh scripts/check.sh           # Larastan, deptrac layer rules, Pint (`--test`) and unit tests; no network, no database
 sh scripts/check.sh one FILE  # a single test file
-sh scripts/check.sh verify    # the above plus Pint and the integration tests (starts a disposable PostgreSQL in Docker)
+sh scripts/check.sh verify    # the above plus the integration tests (starts a disposable PostgreSQL in Docker)
 ```
 
 ## Conformance
@@ -90,7 +91,7 @@ The shared conformance suite lives in the spec repository and is run unchanged. 
 sh scripts/conformance.sh ../api-reference-spec
 ```
 
-The script migrates, starts the server (port `8089`, or `PORT`) and the worker, runs `conformance/run.sh` inside the
+The script migrates, runs `php artisan auth:bootstrap-admin`, starts the server (port `8089`, or `PORT`) and the worker, runs `conformance/run.sh` inside the
 spec directory and exits with the suite's exit code.
 
 ## Layout

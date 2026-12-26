@@ -67,6 +67,7 @@ class ConformanceScriptTest extends TestCase
             'PHP' => PHP_BINARY,
             'PORT' => (string) $port,
             'KILL_LOG' => $this->dir.'/kill.log',
+            'BOOTSTRAP_CMD' => 'echo bootstrapped > '.escapeshellarg($this->dir.'/bootstrapped'),
             'MIGRATE_CMD' => 'echo migrated > '.escapeshellarg($this->dir.'/migrated'),
             'SERVER_CMD' => "$php ".escapeshellarg($this->dir.'/server.php')." $port",
             'WORKER_CMD' => 'sh -c '.escapeshellarg('echo $$ > '.escapeshellarg($this->dir.'/worker.pid').'; exec sleep 3'),
@@ -89,6 +90,7 @@ class ConformanceScriptTest extends TestCase
 
         $this->assertSame(7, $status, $output);
         $this->assertFileExists($this->dir.'/migrated');
+        $this->assertFileExists($this->dir.'/bootstrapped');
         [$url, $cwd] = explode("\n", trim((string) file_get_contents($this->dir.'/suite.out')));
         $this->assertSame("http://127.0.0.1:$port", $url);
         $this->assertSame(realpath($this->dir.'/spec'), realpath($cwd));
@@ -142,6 +144,24 @@ class ConformanceScriptTest extends TestCase
         [$status] = $this->runScript($this->dir.'/missing', $this->freePort());
 
         $this->assertSame(2, $status);
+    }
+
+    public function test_it_bootstraps_the_admin_after_migrating_and_before_serving(): void
+    {
+        $script = (string) file_get_contents(self::script());
+        $migrate = strpos($script, 'sh -c "$MIGRATE_CMD"');
+        $bootstrap = strpos($script, 'sh -c "$BOOTSTRAP_CMD"');
+        $serve = strpos($script, 'sh -c "exec $SERVER_CMD"');
+        $this->assertStringContainsString('BOOTSTRAP_CMD=${BOOTSTRAP_CMD:-"$PHP artisan auth:bootstrap-admin"}', $script);
+        $this->assertNotFalse($migrate);
+        $this->assertGreaterThan($migrate, (int) $bootstrap);
+        $this->assertGreaterThan((int) $bootstrap, (int) $serve);
+    }
+
+    public function test_the_readme_documents_the_admin_bootstrap_step(): void
+    {
+        $readme = (string) file_get_contents(dirname(__DIR__, 2).'/README.md');
+        $this->assertGreaterThanOrEqual(3, substr_count($readme, 'auth:bootstrap-admin'));
     }
 
     public function test_it_runs_the_suite_unchanged(): void

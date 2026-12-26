@@ -2,6 +2,7 @@
 
 namespace Tests\Unit;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class PublicDocsTest extends TestCase
@@ -40,7 +41,7 @@ class PublicDocsTest extends TestCase
     /**
      * @param  list<string>  $terms
      */
-    #[\PHPUnit\Framework\Attributes\DataProvider('decisions')]
+    #[DataProvider('decisions')]
     public function test_each_decision_is_recorded_in_an_adr(string $file, array $terms): void
     {
         $adr = self::read('docs/adr/'.$file);

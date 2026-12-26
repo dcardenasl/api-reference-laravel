@@ -47,16 +47,43 @@ class ComposeTest extends TestCase
         }
     }
 
+    private function dockerfile(): string
+    {
+        return (string) file_get_contents(dirname(__DIR__, 2).'/Dockerfile');
+    }
+
+    public function test_the_services_build_from_a_dockerfile_not_an_inline_one(): void
+    {
+        foreach (['api', 'worker'] as $name) {
+            $build = (array) self::service($name)['build'];
+            $this->assertSame('Dockerfile', $build['dockerfile'], $name);
+            $this->assertArrayNotHasKey('dockerfile_inline', $build, $name);
+        }
+        $this->assertFileExists(dirname(__DIR__, 2).'/Dockerfile');
+    }
+
+    public function test_the_api_bootstraps_the_admin_after_migrating_and_before_serving(): void
+    {
+        $command = (string) self::service('api')['command'];
+        $migrate = strpos($command, 'artisan migrate');
+        $bootstrap = strpos($command, 'artisan auth:bootstrap-admin');
+        $serve = strpos($command, 'frankenphp run');
+        $this->assertNotFalse($migrate);
+        $this->assertNotFalse($bootstrap);
+        $this->assertGreaterThan($migrate, $bootstrap);
+        $this->assertGreaterThan($bootstrap, $serve);
+    }
+
     public function test_the_api_runs_on_frankenphp_in_classic_mode_and_the_worker_runs_the_queue(): void
     {
         $api = self::service('api');
-        $this->assertStringContainsString('dunglas/frankenphp', (string) $api['build']['dockerfile_inline']);
+        $this->assertStringContainsString('dunglas/frankenphp', $this->dockerfile());
         $this->assertStringContainsString('frankenphp run', (string) $api['command']);
         $this->assertStringNotContainsString('octane', strtolower((string) $api['command']));
         $this->assertContains('127.0.0.1:8080:8080', $api['ports']);
 
         $worker = self::service('worker');
-        $this->assertStringContainsString('dunglas/frankenphp', (string) $worker['build']['dockerfile_inline']);
+        $this->assertStringContainsString('dunglas/frankenphp', $this->dockerfile());
         $this->assertStringContainsString('queue:work', (string) $worker['command']);
         $this->assertArrayNotHasKey('ports', $worker);
     }

@@ -6,9 +6,7 @@
 x-app: &app
   build:
     context: .
-    dockerfile_inline: |
-      FROM dunglas/frankenphp:php8.5
-      RUN install-php-extensions pdo_pgsql
+    dockerfile: Dockerfile
   working_dir: /app
   volumes:
     - .:/app
@@ -38,7 +36,7 @@ services:
   api:
     <<: *app
     # Classic mode: the image default Caddyfile serves /app/public without a PHP worker script.
-    command: sh -c "php artisan migrate --force && frankenphp run --config /etc/frankenphp/Caddyfile --adapter caddyfile"
+    command: sh -c "php artisan migrate --force && php artisan auth:bootstrap-admin && frankenphp run --config /etc/frankenphp/Caddyfile --adapter caddyfile"
     environment:
       <<: *app-environment
       SERVER_NAME: ":8080"
