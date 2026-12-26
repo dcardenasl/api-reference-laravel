@@ -13,7 +13,6 @@ Aún no hay una versión en curso.
 
 ### v0.1: referencia Laravel
 
-- [ ] **LV-10: Precisión de occurred_at.** Plan: [v0.1](docs/plan/2026-12-26-v0.1-implementacion.md). Depende de: LV-4. Archivos: `app/Features/Audit/`, `tests/`. Aceptación: (1) occurred_at is returned in UTC with its stored microseconds, so filtering with from and to equal to returned values includes those entries. Add an integration test for that. Pruebas: `sh scripts/check.sh one tests/Unit/Audit/AuditServiceTest.php`. → `fix(audit): keep microseconds in occurred_at [LV-10]`
 
 ## Versiones planificadas
 

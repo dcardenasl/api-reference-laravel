@@ -70,7 +70,7 @@ class AuditHttpTest extends TestCase
         $this->assertSame(['page' => 1, 'per_page' => 2, 'total' => 3, 'total_pages' => 2], $default->json('meta'));
         $this->assertSame('/api/v1/audit-entries?page=2&per_page=2', $default->json('links.next'));
         $this->assertNull($default->json('links.prev'));
-        $this->assertSame('2026-12-21T12:00:00Z', $default->json('data.0.occurred_at'));
+        $this->assertSame('2026-12-21T12:00:00.000000Z', $default->json('data.0.occurred_at'));
 
         $asc = $this->getJson('/api/v1/audit-entries?sort=occurred_at&page=2&per_page=2', $admin)->assertOk();
         $this->assertSame([$ids[2]], array_column($asc->json('data'), 'id'));
@@ -86,7 +86,7 @@ class AuditHttpTest extends TestCase
         DB::table('audit_entries')->where('id', $id)->update(['changes' => '{"before":{"name":"A"},"after":{"name":"B"}}']);
 
         $this->getJson("/api/v1/audit-entries/{$id}", $this->as('admin'))->assertOk()->assertExactJson([
-            'id' => $id, 'occurred_at' => '2026-12-21T15:04:05Z', 'actor_id' => $actor, 'action' => 'update',
+            'id' => $id, 'occurred_at' => '2026-12-21T15:04:05.000000Z', 'actor_id' => $actor, 'action' => 'update',
             'entity_type' => 'user', 'entity_id' => $entity, 'changes' => ['before' => ['name' => 'A'], 'after' => ['name' => 'B']],
         ]);
     }
@@ -130,6 +130,25 @@ class AuditHttpTest extends TestCase
         $this->assertSame([$a, $b], $ids('to=2026-12-21T11:00:00Z'));
         $this->assertSame([$b], $ids('from=2026-12-21T13:00:00%2B02:00&to=2026-12-21T09:00:00-02:00'));
         $this->assertSame([], $ids('entity_type=user&action=create'));
+    }
+
+    public function test_occurred_at_keeps_its_microseconds_so_from_and_to_can_select_an_entry(): void
+    {
+        $a = (string) Str::uuid();
+        $b = (string) Str::uuid();
+        $c = (string) Str::uuid();
+        $this->entry($a, '2026-12-21T10:00:00.123456Z');
+        $this->entry($b, '2026-12-21T10:00:00.123457Z');
+        $this->entry($c, '2026-12-21T10:00:00.123458Z');
+        $admin = $this->as('admin');
+
+        $list = $this->getJson('/api/v1/audit-entries?sort=occurred_at', $admin)->assertOk()->json('data');
+        $this->assertSame('2026-12-21T10:00:00.123457Z', $list[1]['occurred_at']);
+
+        $at = $list[1]['occurred_at'];
+        $found = $this->getJson('/api/v1/audit-entries?sort=occurred_at&from='.$at.'&to='.$at, $admin)->assertOk()->json('data');
+        $this->assertSame([$b], array_column($found, 'id'));
+        $this->assertSame($at, $found[0]['occurred_at']);
     }
 
     public function test_invalid_parameters_are_422_with_field_and_code(): void

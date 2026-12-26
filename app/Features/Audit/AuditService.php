@@ -171,7 +171,7 @@ class AuditService
 
         return [
             'id' => (string) $row->id,
-            'occurred_at' => Carbon::parse((string) $row->occurred_at, 'UTC')->utc()->format('Y-m-d\TH:i:s\Z'),
+            'occurred_at' => Carbon::parse((string) $row->occurred_at, 'UTC')->utc()->format(self::STORED),
             'actor_id' => $row->actor_id === null ? null : (string) $row->actor_id,
             'action' => (string) $row->action,
             'entity_type' => (string) $row->entity_type,
