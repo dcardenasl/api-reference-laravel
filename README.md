@@ -1,6 +1,6 @@
 # api-reference-laravel
 
-A Laravel implementation of the `api-reference-spec` contract:
+A Laravel implementation of the [`api-reference-spec`](https://github.com/dcardenasl/api-reference-spec) contract:
 authentication with rotating refresh tokens, users with roles, an audit log, a product catalog and asynchronous
 CSV exports, on PostgreSQL. The contract (OpenAPI, Annex A and the reference schema) is copied in `docs/spec/`.
 
@@ -9,12 +9,12 @@ CSV exports, on PostgreSQL. The contract (OpenAPI, Annex A and the reference sch
 - PHP 8.5 with the `pdo_pgsql` extension
 - [Composer](https://getcomposer.org/) 2
 - Docker with Compose (for PostgreSQL 19 and for the all-in-one setup)
-- `curl` and a checkout of the spec repository (only for the conformance run)
+- `curl` and a checkout of the [spec repository](https://github.com/dcardenasl/api-reference-spec) (only for the conformance run)
 
 ## Run it from a clean clone
 
 ```sh
-git clone <repository-url> api-reference-laravel
+git clone https://github.com/dcardenasl/api-reference-laravel.git
 cd api-reference-laravel
 composer install
 ```
@@ -102,4 +102,4 @@ spec directory and exits with the suite's exit code.
 
 ## Contributing and security
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md). Released under the [MIT license](LICENSE).
+See [CONTRIBUTING.md](https://github.com/dcardenasl/api-reference-laravel/blob/main/CONTRIBUTING.md) and [SECURITY.md](https://github.com/dcardenasl/api-reference-laravel/blob/main/SECURITY.md). Released under the [MIT license](https://github.com/dcardenasl/api-reference-laravel/blob/main/LICENSE).
