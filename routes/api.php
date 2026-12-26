@@ -3,7 +3,9 @@
 use App\Features\Audit\AuditController;
 use App\Features\Auth\AuthController;
 use App\Features\Auth\AuthenticateToken;
+use App\Features\Category\CategoryController;
 use App\Features\Health\HealthController;
+use App\Features\Product\ProductController;
 use App\Features\User\RequireAdmin;
 use App\Features\User\UserController;
 use Illuminate\Support\Facades\Route;
@@ -17,6 +19,18 @@ Route::middleware(AuthenticateToken::class)->group(function (): void {
     Route::post('/auth/logout', [AuthController::class, 'logout']);
     Route::get('/audit-entries', [AuditController::class, 'index']);
     Route::get('/audit-entries/{id}', [AuditController::class, 'show']);
+
+    // Categories and products are open to every signed in user.
+    Route::get('/categories', [CategoryController::class, 'index']);
+    Route::post('/categories', [CategoryController::class, 'store']);
+    Route::get('/categories/{id}', [CategoryController::class, 'show']);
+    Route::patch('/categories/{id}', [CategoryController::class, 'update']);
+    Route::delete('/categories/{id}', [CategoryController::class, 'destroy']);
+    Route::get('/products', [ProductController::class, 'index']);
+    Route::post('/products', [ProductController::class, 'store']);
+    Route::get('/products/{id}', [ProductController::class, 'show']);
+    Route::patch('/products/{id}', [ProductController::class, 'update']);
+    Route::delete('/products/{id}', [ProductController::class, 'destroy']);
 
     // `me` is declared before `{id}` and open to every role; the rest of the users routes are admin only.
     Route::get('/users/me', [UserController::class, 'me']);
