@@ -8,8 +8,6 @@
 v0.1 construida e integrada en `dev`, con QA de versión en PASS. Sin publicar y sin remoto. Detalle en
 [la verificación](docs/verification/v0.1.md).
 
-«Siguiente paso» de `TASKS.md` está desactualizado; el estado vigente es el de este archivo.
-
 ## Próximo paso
 
 Decidir la publicación (`ARCHIVES.md` y el roadmap se actualizan ahí).
