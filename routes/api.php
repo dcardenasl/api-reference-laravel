@@ -4,6 +4,7 @@ use App\Features\Audit\AuditController;
 use App\Features\Auth\AuthController;
 use App\Features\Auth\AuthenticateToken;
 use App\Features\Category\CategoryController;
+use App\Features\Export\ExportController;
 use App\Features\Health\HealthController;
 use App\Features\Product\ProductController;
 use App\Features\User\RequireAdmin;
@@ -26,6 +27,10 @@ Route::middleware(AuthenticateToken::class)->group(function (): void {
     Route::get('/categories/{id}', [CategoryController::class, 'show']);
     Route::patch('/categories/{id}', [CategoryController::class, 'update']);
     Route::delete('/categories/{id}', [CategoryController::class, 'destroy']);
+    // `exports` is declared before `{id}`, so it is not read as a product id.
+    Route::post('/products/exports', [ExportController::class, 'store']);
+    Route::get('/jobs/{id}', [ExportController::class, 'show']);
+    Route::get('/jobs/{id}/result', [ExportController::class, 'result']);
     Route::get('/products', [ProductController::class, 'index']);
     Route::post('/products', [ProductController::class, 'store']);
     Route::get('/products/{id}', [ProductController::class, 'show']);
