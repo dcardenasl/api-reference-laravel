@@ -5,18 +5,14 @@ Reglas en el [protocolo de trabajo](docs/protocols/protocolo-trabajo.md).
 
 ## Siguiente paso
 
-v0.1 construida y verificada en `dev`; decidir su publicación.
+v0.1.0 cerrada en `dev` (CHANGELOG, ROADMAP, ARCHIVES y [verificación](docs/verification/v0.1.md)). Pendiente, cada paso
+con aprobación de David: commit `chore: release v0.1.0` como último de `dev`, PR de `dev` a `main`, merge, tag `v0.1.0`
+sobre `main` y comprobación de `release.yml`. Después, David decide la próxima entrega.
 
 ## Cola activa
 
-Aún no hay una versión en curso.
-
-### v0.1: referencia Laravel
-
-- [~] **LV-12: Correcciones de la QA de versión.** Plan: [v0.1](docs/plan/2026-12-26-v0.1-implementacion.md). Depende de: LV-11. Archivos: `app/Features/User/`, `app/Features/Auth/`, `tests/`. Aceptación: (1) The user name length (1 to 100) is checked after trimming on create, update and profile: 99 letters behind 2 spaces is accepted, 101 letters is too_long. Pruebas: `sh scripts/check.sh one tests/Unit/User/UserHttpTest.php`. (2) A second concurrent auth:bootstrap-admin that hits the unique violation reports that users already exist and exits 0. Pruebas: `sh scripts/check.sh one tests/Unit/Auth/AdminBootstrapTest.php`. (3) Add tests/Integration/RefreshRaceTest.php: concurrent refreshes of one token give exactly one 200, forced with a lock as CatalogRaceTest does. Pruebas: `sh scripts/check.sh one tests/Unit/Auth/AuthServiceTest.php`. → `fix: trim user names before validating and make the admin bootstrap race safe [LV-12]`
-- [~] **LV-12-S: Sucesora de LV-12.** Carril S. Aprobada por David; parte del último commit de LV-12 y completa lo que quedó pendiente. Archivos: `app/Features/Auth/`, `app/Features/User/`, `tests/`. Aceptación: (1) A name of 99 letters behind 2 spaces is accepted and 101 is too_long; a concurrent admin bootstrap exits 0 reporting existing users. The Director runs RefreshRaceTest. Pruebas: `sh scripts/check.sh one tests/Unit/User/UserHttpTest.php`, `sh scripts/check.sh one tests/Unit/Auth/AdminBootstrapTest.php`. → `fix: complete the remaining criterion of lv-12 [LV-12-S]`
-
-
+Vacía. La cola de v0.1 está archivada en [ARCHIVES.md](ARCHIVES.md). Las filas `LV-12` y `LV-12-S` quedaron `[~]` con
+cierre con límite; su trabajo lo completó `LV-12-S-S`. La frase sobre la ejecución de `RefreshRaceTest` por el Director quedó sin evidencia (cierre con límite).
 
 ## Versiones planificadas
 
