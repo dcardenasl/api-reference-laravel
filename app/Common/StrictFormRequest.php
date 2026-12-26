@@ -35,7 +35,28 @@ abstract class StrictFormRequest extends FormRequest
     /** @return array<string, mixed> */
     public function body(): array
     {
-        return $this->body ??= $this->parseBody();
+        return $this->body ??= $this->trimmed($this->parseBody());
+    }
+
+    /** @return list<string> top level string fields trimmed of surrounding whitespace before validation */
+    protected function trimmedFields(): array
+    {
+        return [];
+    }
+
+    /**
+     * @param  array<string, mixed>  $body
+     * @return array<string, mixed>
+     */
+    private function trimmed(array $body): array
+    {
+        foreach ($this->trimmedFields() as $field) {
+            if (isset($body[$field]) && is_string($body[$field])) {
+                $body[$field] = trim($body[$field]);
+            }
+        }
+
+        return $body;
     }
 
     protected function prepareForValidation(): void

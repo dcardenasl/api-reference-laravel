@@ -85,6 +85,20 @@ class CategoryTest extends TestCase
         $this->deleteJson("/api/v1/categories/{$id}", [], $headers)->assertNoContent();
     }
 
+    public function test_names_are_trimmed_before_validation_and_storage(): void
+    {
+        [, $headers] = $this->signIn();
+        $padded = '  '.str_repeat('a', 80).'  ';
+
+        $id = $this->postJson('/api/v1/categories', ['name' => $padded], $headers)->assertStatus(201)->assertJsonPath('name', str_repeat('a', 80))->json('id');
+        $this->postJson('/api/v1/categories', ['name' => " \t "], $headers)->assertStatus(422);
+        $this->postJson('/api/v1/categories', ['name' => '  '.str_repeat('A', 80)], $headers)->assertStatus(409);
+        $other = $this->postJson('/api/v1/categories', ['name' => 'Games'], $headers)->json('id');
+        $this->patchJson("/api/v1/categories/{$other}", ['name' => $padded], $headers)->assertStatus(409);
+        $this->patchJson("/api/v1/categories/{$other}", ['name' => '   '], $headers)->assertStatus(422);
+        $this->patchJson("/api/v1/categories/{$id}", ['name' => '  Toys  '], $headers)->assertOk()->assertJsonPath('name', 'Toys');
+    }
+
     public function test_the_body_is_validated_strictly(): void
     {
         [, $headers] = $this->signIn();

@@ -19,4 +19,10 @@ class CreateCategoryRequest extends StrictFormRequest
             'description' => 'nullable|string|max:500',
         ];
     }
+
+    /** @return list<string> */
+    protected function trimmedFields(): array
+    {
+        return ['name'];
+    }
 }

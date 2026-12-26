@@ -24,4 +24,10 @@ class UpdateProductRequest extends StrictFormRequest
             'active' => 'boolean:strict',
         ];
     }
+
+    /** @return list<string> */
+    protected function trimmedFields(): array
+    {
+        return ['name'];
+    }
 }

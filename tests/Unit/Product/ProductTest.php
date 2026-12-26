@@ -104,6 +104,19 @@ class ProductTest extends TestCase
         $this->assertSame(1, DB::table('products')->count());
     }
 
+    public function test_names_are_trimmed_before_validation_and_storage(): void
+    {
+        $letters = str_repeat('a', 120);
+        $created = $this->postJson('/api/v1/products', $this->body(['name' => "  {$letters}  "]), $this->headers);
+        $created->assertStatus(201)->assertJsonPath('name', $letters);
+        $id = $created->json('id');
+
+        $this->postJson('/api/v1/products', $this->body(['sku' => 'BLANK-1', 'name' => '   ']), $this->headers)->assertStatus(422);
+        $this->patchJson("/api/v1/products/{$id}", ['name' => '   '], $this->headers)->assertStatus(422);
+        $this->patchJson("/api/v1/products/{$id}", ['name' => "  {$letters}  "], $this->headers)->assertOk()->assertJsonPath('name', $letters);
+        $this->patchJson("/api/v1/products/{$id}", ['name' => '  Widget '], $this->headers)->assertOk()->assertJsonPath('name', 'Widget');
+    }
+
     public function test_the_body_is_validated_strictly(): void
     {
         $id = $this->postJson('/api/v1/products', $this->body(), $this->headers)->json('id');
