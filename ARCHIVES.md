@@ -5,7 +5,17 @@ Reglas en el [protocolo de trabajo](docs/protocols/protocolo-trabajo.md#2-archiv
 
 ## Índice
 
+- [v0.2: contrato e imagen de producción (LV-15 y LV-16; publicada como v0.2.0)](#v02-contrato-e-imagen-de-producción-lv-15-y-lv-16-publicada-como-v020)
 - [v0.1: referencia Laravel (LV-1 a LV-14; publicada como v0.1.0)](#v01-referencia-laravel-lv-1-a-lv-14-publicada-como-v010)
+
+### v0.2: contrato e imagen de producción (LV-15 y LV-16; publicada como v0.2.0)
+
+Plan: `api-reference-spec`, `docs/plan/2026-12-27-v0.2-implementacion.md` · Verificación: [v0.2](docs/verification/v0.2.md) · Tareas integradas: [docs/tareas/v0.2.md](docs/tareas/v0.2.md)
+
+Gates abiertos: ninguno.
+
+- [x] **LV-15: Reglas nuevas del contrato.** → `fix: follow the v0.2 contract rules [LV-15]`
+- [x] **LV-16: Imagen de producción.** → `build: add the production image [LV-16]`
 
 ### v0.1: referencia Laravel (LV-1 a LV-14; publicada como v0.1.0)
 

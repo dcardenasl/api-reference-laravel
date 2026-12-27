@@ -5,17 +5,11 @@ Reglas en el [protocolo de trabajo](docs/protocols/protocolo-trabajo.md).
 
 ## Siguiente paso
 
-v0.1.0 cerrada en `dev` (CHANGELOG, ROADMAP, ARCHIVES y [verificación](docs/verification/v0.1.md)). Pendiente, cada paso
-con aprobación de David: commit `chore: release v0.1.0` como último de `dev`, PR de `dev` a `main`, merge, tag `v0.1.0`
-sobre `main` y comprobación de `release.yml`. Después, David decide la próxima entrega.
+v0.2.0 aprobada para publicar. David decide la próxima entrega.
 
 ## Cola activa
 
-Vacía. La cola de v0.1 está archivada en [ARCHIVES.md](ARCHIVES.md). Las filas `LV-12` y `LV-12-S` quedaron `[~]` con
-cierre con límite; su trabajo lo completó `LV-12-S-S`. La frase sobre la ejecución de `RefreshRaceTest` por el Director quedó sin evidencia (cierre con límite).
-
-### v0.2: contrato e imagen de producción
-
+Vacía. Las colas de v0.1 y v0.2 están archivadas en [ARCHIVES.md](ARCHIVES.md).
 
 ## Versiones planificadas
 

@@ -5,6 +5,12 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versio
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-27
+
+### Added
+
+- **Production image** - `Dockerfile.prod` with FrankenPHP in classic mode, opcache and cached configuration, non-root on port 8080; the queue worker runs from the same image.
+
 ### Changed
 
 - **Search** - `q` longer than 200 code points is rejected with 422 `too_long` on every list; 200 is accepted.
