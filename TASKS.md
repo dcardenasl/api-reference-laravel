@@ -14,6 +14,10 @@ sobre `main` y comprobación de `release.yml`. Después, David decide la próxim
 Vacía. La cola de v0.1 está archivada en [ARCHIVES.md](ARCHIVES.md). Las filas `LV-12` y `LV-12-S` quedaron `[~]` con
 cierre con límite; su trabajo lo completó `LV-12-S-S`. La frase sobre la ejecución de `RefreshRaceTest` por el Director quedó sin evidencia (cierre con límite).
 
+### v0.2: contrato e imagen de producción
+
+- [ ] **LV-15: Reglas nuevas del contrato.** Carril S. Plan: api-reference-spec docs/plan/2026-12-27-v0.2-implementacion.md. Requiere ARS-19 integrada en la spec. Archivos: `app/`, `tests/`, `CHANGELOG.md`. Aceptación: (1) q longer than 200 code points is 422 too_long on every list, and 200 is accepted. Pruebas: `sh scripts/check.sh one tests/Unit/Common/ContractRulesTest.php`. → `fix: follow the v0.2 contract rules [LV-15]`
+
 ## Versiones planificadas
 
 Las versiones aprobadas cuyo plan está listo pueden tener una cola preparada aquí. No es ejecutable hasta que David apruebe iniciar la versión y se cumplan sus dependencias.
