@@ -7,15 +7,22 @@ use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
- * Runs the application in a real PHP server with several workers against PostgreSQL, so that concurrent requests are
- * really concurrent. Each test class starts from an empty, migrated database.
+ * Runs the application in several real PHP servers against PostgreSQL. Concurrent requests go to different processes,
+ * so they are really concurrent: with PHP_CLI_SERVER_WORKERS one worker may accept two connections and serve them one
+ * after the other. Each test class starts from an empty, migrated database.
  */
 abstract class IntegrationTestCase extends TestCase
 {
-    /** @var resource|null */
-    private static $server = null;
+    private const SERVERS = 4;
 
-    protected static string $baseUrl;
+    /** @var list<resource> */
+    private static array $servers = [];
+
+    /** @var list<string> */
+    private static array $baseUrls = [];
+
+    /** Requests sent so far: a request nested inside another must not queue behind it in the same server. */
+    private static int $sent = 0;
 
     protected static PDO $db;
 
@@ -31,20 +38,29 @@ abstract class IntegrationTestCase extends TestCase
         );
         self::artisan('migrate:fresh', '--force');
 
+        for ($i = 0; $i < self::SERVERS; $i++) {
+            self::startServer($i);
+        }
+    }
+
+    private static function startServer(int $number): void
+    {
         $socket = stream_socket_server('tcp://127.0.0.1:0') ?: throw new RuntimeException('no free port');
         $port = (int) substr((string) strrchr((string) stream_socket_get_name($socket, false), ':'), 1);
         fclose($socket);
-        self::$baseUrl = "http://127.0.0.1:{$port}";
 
         $root = dirname(__DIR__, 3);
-        $log = $root.'/storage/logs/integration-server.log';
-        self::$server = proc_open(
+        $log = $root."/storage/logs/integration-server-{$number}.log";
+        $environment = getenv();
+        unset($environment['PHP_CLI_SERVER_WORKERS']);
+        self::$servers[] = proc_open(
             [PHP_BINARY, '-S', "127.0.0.1:{$port}", '-t', 'public', 'public/index.php'],
             [1 => ['file', $log, 'w'], 2 => ['file', $log, 'a']],
             $pipes,
             $root,
-            ['PHP_CLI_SERVER_WORKERS' => '8'] + getenv(),
+            $environment,
         ) ?: throw new RuntimeException('the server did not start');
+        self::$baseUrls[] = "http://127.0.0.1:{$port}";
 
         for ($i = 0; $i < 100; $i++) {
             $connection = @fsockopen('127.0.0.1', $port);
@@ -60,15 +76,12 @@ abstract class IntegrationTestCase extends TestCase
 
     public static function tearDownAfterClass(): void
     {
-        if (self::$server === null) {
-            return;
+        foreach (self::$servers as $server) {
+            proc_terminate($server);
+            proc_close($server);
         }
-        // The workers are children of the server and outlive it unless they are stopped too.
-        $pid = proc_get_status(self::$server)['pid'];
-        exec('pkill -TERM -P '.(int) $pid);
-        proc_terminate(self::$server);
-        proc_close(self::$server);
-        self::$server = null;
+        self::$servers = [];
+        self::$baseUrls = [];
     }
 
     protected static function artisan(string ...$arguments): void
@@ -91,7 +104,7 @@ abstract class IntegrationTestCase extends TestCase
     }
 
     /**
-     * Sends every request at the same time.
+     * Sends every request at the same time, each to the next server.
      *
      * @param  list<array{0: non-empty-string, 1: string, 2?: array<string, mixed>|string|null, 3?: string|null}>  $requests
      * @param  (callable(): void)|null  $whileInFlight  runs once, after the requests were sent, until they finish
@@ -106,7 +119,7 @@ abstract class IntegrationTestCase extends TestCase
             [$method, $path] = $request;
             $body = $request[2] ?? null;
             $token = $request[3] ?? null;
-            $handle = curl_init(self::$baseUrl.$path);
+            $handle = curl_init(self::$baseUrls[self::$sent++ % self::SERVERS].$path);
             $sent = ['Accept: application/json'];
             if ($token !== null) {
                 $sent[] = "Authorization: Bearer {$token}";
