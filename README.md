@@ -74,6 +74,34 @@ worker. The API container runs the migrations and `php artisan auth:bootstrap-ad
    curl http://127.0.0.1:8080/api/v1/health
    ```
 
+## Production image
+
+`Dockerfile.prod` builds the image to deploy: FrankenPHP in classic mode (no Octane) with opcache on, the code copied
+in (nothing is mounted) and the dependencies installed without dev packages. It runs as the non-root user `app`
+(uid 10001) and listens on `8080` without TLS. The configuration and route caches are built when the container starts,
+because the configuration comes from its environment.
+
+```sh
+docker build -f Dockerfile.prod -t api-reference-laravel .
+docker run --rm -p 8080:8080 \
+  -e DATABASE_URL=postgresql://user:password@host:5432/dbname \
+  -e JWT_SECRET=<at least 32 characters> \
+  -e ADMIN_EMAIL=admin@example.com -e ADMIN_PASSWORD=<password> \
+  api-reference-laravel
+```
+
+It takes the variables of the table in "On the host" (`DATABASE_URL`, `JWT_SECRET`, `ACCESS_TOKEN_TTL_SECONDS`,
+`REFRESH_TOKEN_TTL_SECONDS`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`). The default command (`serve`) caches the configuration,
+runs the migrations, creates the first admin if there are no users and serves; the container reports its state with a
+`HEALTHCHECK` on `/api/v1/health`. The queue worker runs from the same image with the `worker` command:
+
+```sh
+docker run --rm -e DATABASE_URL=... -e JWT_SECRET=... api-reference-laravel worker
+```
+
+`sh scripts/check-image.sh` checks the image definition without Docker; `sh scripts/image-smoke.sh` builds it from a clean
+copy of the tree and runs it against PostgreSQL 19 (health `200` and login of the admin created at start).
+
 ## Quality gate
 
 ```sh
