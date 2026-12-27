@@ -16,6 +16,9 @@ final class ListQuery
 
     public const MAX_PER_PAGE = 100;
 
+    /** Longest accepted q, in code points. */
+    public const MAX_Q_LENGTH = 200;
+
     /** @param  array<array-key, mixed>  $params  the query string as received, to rebuild the links */
     private function __construct(
         public readonly int $page,
@@ -70,6 +73,8 @@ final class ListQuery
         if (array_key_exists('q', $query)) {
             if (! is_string($query['q']) || str_contains($query['q'], "\0")) {
                 $errors[] = ProblemDetails::error('q', 'invalid_format');
+            } elseif (mb_strlen($query['q'], 'UTF-8') > self::MAX_Q_LENGTH) {
+                $errors[] = ProblemDetails::error('q', 'too_long');
             } elseif ($query['q'] !== '') {
                 $q = $query['q'];
             }

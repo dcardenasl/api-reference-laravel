@@ -5,6 +5,10 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versio
 
 ## [Unreleased]
 
+### Changed
+
+- **Search** - `q` longer than 200 code points is rejected with 422 `too_long` on every list; 200 is accepted.
+
 ## [0.1.0] - 2026-12-26
 
 ### Added
