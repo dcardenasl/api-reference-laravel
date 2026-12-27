@@ -1,0 +1,24 @@
+name: quality
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.5"
+          extensions: pdo_pgsql
+          tools: composer:v2
+      - run: composer install --no-interaction --prefer-dist
+      - name: Full gate (static analysis, layers, format, unit and integration tests)
+        run: sh scripts/check.sh verify

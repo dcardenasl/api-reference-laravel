@@ -1,0 +1,15 @@
+deptrac:
+  paths: [./app]
+  layers:
+    - name: Controller
+      collectors: [{ type: classLike, value: '^App\\Features\\.*Controller$' }]
+    - name: Service
+      collectors: [{ type: classLike, value: '^App\\Features\\.*Service$' }]
+    - name: Repository
+      collectors: [{ type: classLike, value: '^App\\Features\\.*Repository$' }]
+    - name: Database
+      collectors: [{ type: classLike, value: '^Illuminate\\(Database\\|Support\\Facades\\DB$|Support\\Facades\\Schema$)' }]
+  ruleset:
+    Controller: [Service]
+    Service: [Service, Repository]
+    Repository: [Database]
